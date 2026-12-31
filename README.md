@@ -6,10 +6,9 @@ A small research pipeline built with **LangChain**:
 - **Reader Agent** — a tool-calling LLM agent whose only tool is `scrape_url` (BeautifulSoup4). It picks the most relevant pages and returns their extracted text.
 - **Writer Chain** — a fixed LCEL pipeline (`prompt | LLM | parser`) that drafts a cited, grounded answer from the scraped sources.
 - **Critic Chain** — a second LCEL pipeline that scores each draft (accuracy, completeness, citation quality, clarity) with structured output.
+- **Orchestrator** - a python loop.
 
 The Writer/Critic pair runs in a revision loop: the draft is sent back for rewriting with the critic's feedback until it scores **≥ 8/10** or **3 rounds** are exhausted. The final answer is saved as a Markdown report with references and a critic-history appendix.
-
-Orchestration is a plain Python loop — no LangGraph.
 
 ## Setup
 
@@ -20,16 +19,14 @@ pip install -r requirements.txt
 cp .env.example .env   # then add your GROQ_API_KEY and TAVILY_API_KEY
 ```
 
-On this Windows machine a ready-made virtual environment already exists in
-`.venv` (created and verified during setup). Use it directly, e.g.
-`.\.venv\Scripts\python.exe main.py "..."`, or activate it first with
-`.\.venv\Scripts\Activate.ps1` — otherwise `python` may pick up a different
-interpreter without the dependencies installed. To rebuild it:
-`py -3.14 -m venv .venv` then `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+To build it:
+`py -3.14 -m venv .venv` 
+
+then `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
 
 Get keys from [console.groq.com](https://console.groq.com) and [tavily.com](https://tavily.com).
 
-Model choices (fast `llama-3.1-8b-instant` for the agents, stronger `llama-3.3-70b-versatile` for the chains) can be overridden with `GROQ_AGENT_MODEL` / `GROQ_CHAIN_MODEL` in `.env`.
+Model choices (fast `llama-3.1-8b-instant` for the agents, stronger `openai/gpt-oss-120b` for the chains) can be overridden with `GROQ_AGENT_MODEL` / `GROQ_CHAIN_MODEL` in `.env`.
 
 ## Web UI
 
@@ -38,7 +35,6 @@ small FastAPI backend in `server.py`):
 
 ```bash
 .\.venv\Scripts\python.exe -m uvicorn server:app --port 8000
-# then open http://localhost:8000
 ```
 
 Ask a question in the rounded input box and press Enter (or the arrow button).
